@@ -1,0 +1,33 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+spring:
+  application:
+    name: procurement-assistant
+  config:
+    import: optional:file:../.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  ai:
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 1024
+        initialize-schema: false
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: qwen3:8b
+        temperature: 0.1
+      init:
+        pull-model-strategy: when_missing
+        timeout: 60s
+        max-retries: 1
+      embedding:
+        model: bge-m3

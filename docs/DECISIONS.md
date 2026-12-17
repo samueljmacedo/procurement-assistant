@@ -25,6 +25,14 @@ What other options were seriously considered, and why was each rejected?
 What follows from this choice, good and bad?
 What becomes easier, what becomes harder, what new work or risk do we accept,
 and what would make us revisit it?
+
+Copy:
+## ADR-0XX:
+Date: YYYY-MM-DD · Status: Accepted | Superseded by ADR-XXX
+### Context
+### Decision
+### Alternatives
+### Consequences
 ```
 
 ## ADR-001: Use Spring AI for LLM integration
@@ -100,4 +108,21 @@ RDS will support and no extra service needed.
 A dedicated vector database (Qdrant, Pinecone, Weaviate), OpenSearch, Chroma.
 ### Consequences
 Fine up to millions of vectors, but at very large scale a dedicated engine can be faster;
-HNSW indexes use a lot of memory, and you tune them yourself.
+HNSW indexes use a lot of memory, and we tune them yourself.
+
+
+## ADR-006: Flyway owns the database schema
+Date: 2026-12-15 · Status: Accepted
+### Context
+Choose which to let PgVectorStore own the schema or not. The schema must be versioned and reviewed in Git, local, CI and RDS,
+besides having to be able to change over time.
+### Decision
+Flyway will be used to manage the schemas.
+### Alternatives
+Let PgVectorStore do it by default, but we would lose control over the data: DDL is fixed, random index name
+and the app's database user would need permission to create extensions at runtime.
+### Consequences
+The usage of Flyway will let the schema be the same in local, CI and RDS.
+With more control and reliability. We must keep the table compatible with PgVectorStore's 
+column contract by hand, so a Spring AI upgrade that changes the expected columns would break us. 
+Check the release notes when upgrading. And CREATE EXTENSION on RDS needs an rds_superuser, so the migration's user needs that privilege.

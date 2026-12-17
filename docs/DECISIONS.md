@@ -126,3 +126,19 @@ The usage of Flyway will let the schema be the same in local, CI and RDS.
 With more control and reliability. We must keep the table compatible with PgVectorStore's 
 column contract by hand, so a Spring AI upgrade that changes the expected columns would break us. 
 Check the release notes when upgrading. And CREATE EXTENSION on RDS needs an rds_superuser, so the migration's user needs that privilege.
+
+## ADR-007: Choosing how to build integration tests
+Date: 2026-12-17 · Status: Accepted
+### Context
+Integration tests need a real Postgres + pgvector and real embeddings, and must run the same locally and in CI
+### Decision
+The test database will start by its own throwaway Postgres from the same pgvector/pgvector:1.0.0-pg18 image using Testcontainers.
+We will have a clean database every run and tests will run on any machine.
+Ollama for testing will sit inside the container but only using CPU, as it can't reach my Intel GPU.
+### Alternatives
+Using the same database of docker-compose which would mix the real data and testing.
+Using a fake EmbeddingModel, but we can't test what comes first because the vectors carry no meaning.
+### Consequences
+We are accepting the cost of having slower tests, a first-run download of the model and running on CPU only, so
+we can run it independently and universally.
+Models are re-downloaded on every run; revisit with image caching when CI is set up

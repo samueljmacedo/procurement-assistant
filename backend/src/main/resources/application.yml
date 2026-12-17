@@ -27,7 +27,7 @@ spring:
         temperature: 0.1
       init:
         pull-model-strategy: when_missing
-        timeout: 60s
+        timeout: 360s
         max-retries: 1
       embedding:
         model: bge-m3

@@ -33,7 +33,9 @@ spring:
         temperature: 0.1
       init:
         pull-model-strategy: when_missing
-        timeout: 60s
+        chat:
+          include: false
+        timeout: 300s
         max-retries: 1
       embedding:
         model: bge-m3
